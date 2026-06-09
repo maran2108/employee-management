@@ -53,10 +53,17 @@ public class SecurityConfig {
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
 
-						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll().requestMatchers("/api/auth/**")
-						.permitAll().anyRequest().authenticated())
+						// CORS preflight
+						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-				// 🔥 ADD THIS LINE (VERY IMPORTANT)
+						// Authentication APIs
+						.requestMatchers("/api/auth/**").permitAll()
+
+						// Kubernetes health probes
+						.requestMatchers("/actuator/**").permitAll()
+
+						// Everything else requires JWT
+						.anyRequest().authenticated())
 				.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
 		return http.build();
